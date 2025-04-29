@@ -9,9 +9,10 @@ fi
 
 mkdir mod_hdf5_out
 
-git clone https://github.com/hdfgroup/hdf5 hdf5_afl
+git clone https://github.com/Lurgypai/hdf5-drivers.git hdf5_afl
 pushd hdf5_afl
-git checkout develop
+
+git checkout disable-checksum
 git status
 git rev-parse --short HEAD
 
@@ -22,8 +23,8 @@ export AFL_USE_ASAN=1
 pushd build.afl.asan
 cmake \
   -DCMAKE_C_COMPILER=afl-clang-fast \
-  -DCMAKE_C_FLAGS="-g" \
-  -DCMAKE_CXX_FLAGS="-g" \
+  -DCMAKE_C_FLAGS="-g -DNDEBUG" \
+  -DCMAKE_CXX_FLAGS="-g -DNDEBUG" \
   -DCMAKE_INSTALL_PREFIX="/workspace/mod_hdf5_out/asan" \
   -DHDF5_ENABLE_ASSERTS=Off \
   ..
@@ -39,8 +40,8 @@ export AFL_USE_UBSAN=1
 pushd build.afl.msan
 cmake \
   -DCMAKE_C_COMPILER=afl-clang-fast \
-  -DCMAKE_C_FLAGS="-g" \
-  -DCMAKE_CXX_FLAGS="-g" \
+  -DCMAKE_C_FLAGS="-g -DNDEBUG" \
+  -DCMAKE_CXX_FLAGS="-g -DNDEBUG" \
   -DCMAKE_INSTALL_PREFIX="/workspace/mod_hdf5_out/msan" \
   -DHDF5_ENABLE_ASSERTS=Off \
   ..
@@ -53,8 +54,8 @@ export AFL_LLVM_CMPLOG=1
 pushd build.afl.cmplog
 cmake \
   -DCMAKE_C_COMPILER=afl-clang-fast \
-  -DCMAKE_C_FLAGS="-g" \
-  -DCMAKE_CXX_FLAGS="-g" \
+  -DCMAKE_C_FLAGS="-g -DNDEBUG" \
+  -DCMAKE_CXX_FLAGS="-g -DNDEBUG" \
   -DCMAKE_INSTALL_PREFIX="/workspace/mod_hdf5_out/cmplog" \
   -DHDF5_ENABLE_ASSERTS=Off \
   ..
@@ -67,8 +68,8 @@ mkdir build.afl.raw
 pushd build.afl.raw
 cmake \
   -DCMAKE_C_COMPILER=afl-clang-fast \
-  -DCMAKE_C_FLAGS="-g" \
-  -DCMAKE_CXX_FLAGS="-g" \
+  -DCMAKE_C_FLAGS="-g -DNDEBUG" \
+  -DCMAKE_CXX_FLAGS="-g -DNDEBUG" \
   -DCMAKE_INSTALL_PREFIX="/workspace/mod_hdf5_out/raw" \
   -DHDF5_ENABLE_ASSERTS=Off \
   ..
@@ -79,8 +80,8 @@ mkdir build.gcc.cov
 pushd build.gcc.cov
 cmake \
   -DCMAKE_C_COMPILER=gcc \
-  -DCMAKE_C_FLAGS="-fprofile-arcs -ftest-coverage" \
-  -DCMAKE_CXX_FLAGS="-fprofile-arcs -ftest-coverage" \
+  -DCMAKE_C_FLAGS="-g -fprofile-arcs -ftest-coverage -DNDEBUG" \
+  -DCMAKE_CXX_FLAGS="-g -fprofile-arcs -ftest-coverage -DNDEBUG" \
   -DCMAKE_INSTALL_PREFIX="/workspace/mod_hdf5_out/cov" \
   -DHDF5_ENABLE_ASSERTS=Off \
   ..

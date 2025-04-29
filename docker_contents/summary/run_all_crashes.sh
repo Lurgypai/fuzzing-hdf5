@@ -25,4 +25,6 @@ for (( i=0; i<run_list_sublen; i++ )); do
     full_crashfile="${CRASHFILE_FOLDER}/${crashfile}"
     echo "Running ${full_crashfile} with ${bin}..."
     ./run_crash.sh ${bin} ${full_crashfile} >> ${OUTFILE} 2>&1
+    echo "" >> ${OUTFILE}
+    echo "" >> ${OUTFILE}
 done
