@@ -1,34 +1,38 @@
 #!/bin/bash
 
-if [[ -z $AFL_PATH ]]; then
-    echo "AFL_PATH is not set, did you source the environment?"
-    exit
-fi
-
 # Output directory is a command-line parameter
-OUTPUT=$1
-
-if [ ! $OUTPUT ]; then
-  echo "USAGE: ./start <AFL_OUTDIR>"
+OUTPUT_SUBDIR=$1
+if [ ! $OUTPUT_SUBDIR ]; then
+  echo "USAGE: ./start <AFL_OUT_SUBDIR>"
   exit 1
 fi
+
+OUTPUT=$(realpath ../../output/${OUTPUT_SUBDIR})
+
+AFL_INS_DIR=$(realpath ../../fuzzers/ins/afl-ins/bin)
+export AFL_PATH=${AFL_INS_DIR}
+export PATH="${PATH}:${AFL_PATH}"
+HDF5_INS_DIR=$(realpath ../../targets/ins/hdf5-ins/)
+
+LAUNCHER=../launch.py
+
 
 # If this is a fresh start, use the models as an input corpus, otherwise, use "-" 
 # to signal to afl to resume from the current state
 if [ -e $OUTPUT ]; then
-  INPUT="-"
+    INPUT="-"
 else 
-  INPUT="models"
+    INPUT=$(realpath ../../targets/ins/hdf5-ins/models)
 fi
 
 # Directories for the builds
-ASAN=./hdf5_afl/build.afl.asan/
-FUZZ=./hdf5_afl/build.afl.msan/
-CMPLOG=./hdf5_afl/build.afl.cmplog/
-RAW=./hdf5_afl/build.afl.raw/
+ASAN=${HDF5_INS_DIR}/asan/
+FUZZ=${HDF5_INS_DIR}/msan/
+CMPLOG=${HDF5_INS_DIR}/cmplog/
+RAW=${HDF5_INS_DIR}/raw/
 
 # Wants more than the default 1000ms timeout value, so pass -t parameter
-python3 launch.py \
+python3 $LAUNCHER \
   -i $INPUT \
   -o $OUTPUT \
   -c 4 \
@@ -43,8 +47,9 @@ python3 launch.py \
   # END
 DUMP_PID=$!
 sleep 15
+echo "launched h5dump fuzzer"
 
-python3 launch.py \
+python3 $LAUNCHER \
   -i $INPUT  \
   -o $OUTPUT \
   -c 4 \
@@ -58,8 +63,9 @@ python3 launch.py \
   # END
 STAT_PID=$!
 sleep 15
+echo "launched h5stat fuzzer"
 
-python3 launch.py \
+python3 $LAUNCHER \
   -i $INPUT \
   -o $OUTPUT \
   -c 4 \
@@ -73,8 +79,9 @@ python3 launch.py \
   # END
 COPY_PID=$!
 sleep 15
+echo "launched h5copy fuzzer"
 
-python3 launch.py \
+python3 $LAUNCHER \
   -i $INPUT \
   -o $OUTPUT \
   -c 4 \
@@ -88,8 +95,9 @@ python3 launch.py \
   # END
 REPACK_PID=$!
 sleep 15
+echo "launched h5repack fuzzer"
 
-python3 launch.py \
+python3 $LAUNCHER \
   -i $INPUT \
   -o $OUTPUT \
   -c 4 \
@@ -102,6 +110,7 @@ python3 launch.py \
   & \
   # END
 DIFF_PID=$!
+echo "launched h5diff fuzzer"
 
 killall() {
   echo "Exiting.."

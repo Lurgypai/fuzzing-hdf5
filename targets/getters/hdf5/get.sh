@@ -10,14 +10,15 @@ if [[ ! -f ${CC_FUZZ} ]]; then
     exit
 fi
 
-INS_DIR=$(realpath ./hdf5-ins)
+INS_DIR=$(realpath ../../ins/hdf5-ins)
+SRC_DIR=$(realpath ../../src/hdf5)
 
 mkdir $INS_DIR
 
 #use fuzz driver repo with disabled checksums/freelists for now
-git clone https://github.com/Lurgypai/hdf5-drivers.git hdf5
+git clone https://github.com/Lurgypai/hdf5-drivers.git ${SRC_DIR}
 
-pushd hdf5
+pushd ${SRC_DIR}
     git checkout disable-checksum
     git status
     git rev-parse --short HEAD
@@ -31,7 +32,7 @@ pushd hdf5
           -DCMAKE_C_COMPILER=${CC_FUZZ} \
           -DCMAKE_C_FLAGS="-g -DNDEBUG" \
           -DCMAKE_CXX_FLAGS="-g -DNDEBUG" \
-          -DCMAKE_INSTALL_PREFIX="/workspace/${INS_DIR}/asan" \
+          -DCMAKE_INSTALL_PREFIX="${INS_DIR}/asan" \
           -DHDF5_ENABLE_ASSERTS=Off \
           ..
         make $BINS -j`nproc` && make install
@@ -48,7 +49,7 @@ pushd hdf5
       -DCMAKE_C_COMPILER=${CC_FUZZ} \
       -DCMAKE_C_FLAGS="-g -DNDEBUG" \
       -DCMAKE_CXX_FLAGS="-g -DNDEBUG" \
-      -DCMAKE_INSTALL_PREFIX="/workspace/${INS_DIR}/msan" \
+      -DCMAKE_INSTALL_PREFIX="${INS_DIR}/msan" \
       -DHDF5_ENABLE_ASSERTS=Off \
       ..
     make $BINS -j`nproc` && make install
@@ -62,7 +63,7 @@ pushd hdf5
       -DCMAKE_C_COMPILER=${CC_FUZZ} \
       -DCMAKE_C_FLAGS="-g -DNDEBUG" \
       -DCMAKE_CXX_FLAGS="-g -DNDEBUG" \
-      -DCMAKE_INSTALL_PREFIX="/workspace/${INS_DIR}/cmplog" \
+      -DCMAKE_INSTALL_PREFIX="${INS_DIR}/cmplog" \
       -DHDF5_ENABLE_ASSERTS=Off \
       ..
     make $BINS -j`nproc` && make install
@@ -76,7 +77,7 @@ pushd hdf5
       -DCMAKE_C_COMPILER=${CC_FUZZ} \
       -DCMAKE_C_FLAGS="-g -DNDEBUG" \
       -DCMAKE_CXX_FLAGS="-g -DNDEBUG" \
-      -DCMAKE_INSTALL_PREFIX="/workspace/${INS_DIR}/raw" \
+      -DCMAKE_INSTALL_PREFIX="${INS_DIR}/raw" \
       -DHDF5_ENABLE_ASSERTS=Off \
       ..
     make $BINS -j`nproc` && make install
@@ -88,7 +89,7 @@ pushd hdf5
       -DCMAKE_C_COMPILER=gcc \
       -DCMAKE_C_FLAGS="-g -fprofile-arcs -ftest-coverage -DNDEBUG" \
       -DCMAKE_CXX_FLAGS="-g -fprofile-arcs -ftest-coverage -DNDEBUG" \
-      -DCMAKE_INSTALL_PREFIX="/workspace/${INS_DIR}/cov" \
+      -DCMAKE_INSTALL_PREFIX="${INS_DIR}/cov" \
       -DHDF5_ENABLE_ASSERTS=Off \
       ..
     make $BINS -j`nproc` && make install
@@ -100,8 +101,10 @@ pushd hdf5
       -DCMAKE_C_COMPILER=gcc \
       -DCMAKE_C_FLAGS="-g -DNDEBUG" \
       -DCMAKE_CXX_FLAGS="-g -DNDEBUG" \
-      -DCMAKE_INSTALL_PREFIX="/workspace/${INS_DIR}/gcc" \
+      -DCMAKE_INSTALL_PREFIX="${INS_DIR}/gcc" \
       -DHDF5_ENABLE_ASSERTS=Off \
       ..
     make $BINS -j`nproc` && make install
 popd
+
+unzip -d ${INS_DIR}/models models.zip
